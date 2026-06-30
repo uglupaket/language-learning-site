@@ -1,0 +1,87 @@
+{% extends "layout.html" %}
+{% block title %}Lingua KZ | Тіл үйрену платформасы{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <p class="eyebrow">Тіл үйрену және курс басқару жүйесі</p>
+        <h1>Lingua KZ</h1>
+        <p class="hero-text">
+            Қазақ және ағылшын тілдерін үйренуге арналған платформа: курс, өтінім,
+            тапсырма, модерация және рөлдік басқару бір жүйеде.
+        </p>
+        <div class="hero-actions">
+            <a class="btn primary" href="{{ url_for('register') }}">Клиент болып бастау</a>
+            <a class="btn secondary" href="{{ url_for('login') }}">Жүйеге кіру</a>
+        </div>
+    </div>
+    <div class="dictionary-panel">
+        <div class="panel-heading">
+            <span>API Dictionary</span>
+            <small>dictionaryapi.dev</small>
+        </div>
+        <form id="dictionary-form" class="inline-form">
+            <input id="word-input" type="text" name="word" placeholder="Мысалы: language" required>
+            <button type="submit">Іздеу</button>
+        </form>
+        <div id="dictionary-result" class="dictionary-result">
+            Ағылшын сөзін енгізіңіз, сервер сыртқы API арқылы анықтамасын алып келеді.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-title">
+        <p class="eyebrow">Дайын функционал</p>
+        <h2>Бағалау критерийлеріне сай модульдер</h2>
+    </div>
+    <div class="feature-grid">
+        <article>
+            <h3>5 рөл</h3>
+            <p>Admin, Manager, Employee, Moderator және Client үшін бөлек қолжетімділік бар.</p>
+        </article>
+        <article>
+            <h3>SQLite дерекқоры</h3>
+            <p>Пайдаланушылар, курстар, өтінімдер, тапсырмалар, материалдар және жүйелік логтар сақталады.</p>
+        </article>
+        <article>
+            <h3>CRUD және API</h3>
+            <p>Курстарды, рөлдерді, өтінімдерді, тапсырмаларды басқару және JSON API endpoint-тері қосылған.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section soft">
+    <div class="section-title">
+        <p class="eyebrow">Ашық курстар</p>
+        <h2>Оқушы көретін курстар</h2>
+    </div>
+    <div class="course-grid">
+        {% for course in courses %}
+            <article class="course-card">
+                <div class="course-top">
+                    <span>{{ course.language }}</span>
+                    <span>{{ course.level }}</span>
+                </div>
+                <h3>{{ course.title }}</h3>
+                <p>{{ course.description }}</p>
+            </article>
+        {% else %}
+            <p>Әзірге мақұлданған курс жоқ.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section accounts">
+    <div class="section-title">
+        <p class="eyebrow">Демо кіру</p>
+        <h2>Қорғау кезінде қолдануға болатын аккаунттар</h2>
+    </div>
+    <div class="account-list">
+        <code>admin / admin123</code>
+        <code>manager / manager123</code>
+        <code>employee / employee123</code>
+        <code>moderator / moderator123</code>
+        <code>client / client123</code>
+    </div>
+</section>
+{% endblock %}

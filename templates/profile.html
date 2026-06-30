@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block title %}Профиль | Lingua KZ{% endblock %}
+{% block content %}
+<section class="dashboard-shell narrow">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">Жеке кабинет</p>
+            <h1>Профиль</h1>
+        </div>
+        <span class="role-badge">{{ user.role }}</span>
+    </div>
+
+    <form method="POST" class="form-card profile-card">
+        <label>Логин</label>
+        <input value="{{ user.username }}" disabled>
+
+        <label for="full_name">Аты-жөні</label>
+        <input id="full_name" type="text" name="full_name" value="{{ user.full_name }}" required>
+
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" value="{{ user.email }}" required>
+
+        <label>Тіркелген күні</label>
+        <input value="{{ user.created_at }}" disabled>
+
+        <button class="btn primary" type="submit">Сақтау</button>
+    </form>
+</section>
+{% endblock %}

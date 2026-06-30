@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+{% block title %}Кіру | Lingua KZ{% endblock %}
+{% block content %}
+<section class="auth-page">
+    <form method="POST" class="form-card">
+        <p class="eyebrow">Аккаунт</p>
+        <h1>Жүйеге кіру</h1>
+        <label for="username">Логин</label>
+        <input id="username" type="text" name="username" placeholder="admin" required>
+
+        <label for="password">Құпия сөз</label>
+        <input id="password" type="password" name="password" placeholder="admin123" required>
+
+        <button class="btn primary full" type="submit">Кіру</button>
+        <p class="muted">Жаңа қолданушысыз ба? <a href="{{ url_for('register') }}">Тіркелу</a></p>
+    </form>
+</section>
+{% endblock %}

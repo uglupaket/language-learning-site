@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% block title %}Тіркелу | Lingua KZ{% endblock %}
+{% block content %}
+<section class="auth-page">
+    <form method="POST" class="form-card">
+        <p class="eyebrow">Client рөлі</p>
+        <h1>Тіркелу</h1>
+        <label for="full_name">Аты-жөні</label>
+        <input id="full_name" type="text" name="full_name" placeholder="Аружан Болат" required>
+
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" placeholder="aru@example.com" required>
+
+        <label for="username">Логин</label>
+        <input id="username" type="text" name="username" placeholder="aru" required>
+
+        <label for="password">Құпия сөз</label>
+        <input id="password" type="password" name="password" minlength="6" required>
+
+        <button class="btn primary full" type="submit">Тіркелу</button>
+        <p class="muted">Рөлдер қауіпсіздік үшін админ панелінен өзгертіледі.</p>
+    </form>
+</section>
+{% endblock %}

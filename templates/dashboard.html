@@ -1,0 +1,191 @@
+{% extends "layout.html" %}
+{% block title %}Панель | Lingua KZ{% endblock %}
+{% block content %}
+<section class="dashboard-shell">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">{{ session.role }} панелі</p>
+            <h1>Сәлем, {{ session.full_name }}</h1>
+        </div>
+        <span class="role-badge">{{ session.role }}</span>
+    </div>
+
+    <div class="stat-grid">
+        <article><strong>{{ stats.courses }}</strong><span>Курс</span></article>
+        <article><strong>{{ stats.users }}</strong><span>Пайдаланушы</span></article>
+        <article><strong>{{ stats.enrollments }}</strong><span>Өтінім</span></article>
+        <article><strong>{{ stats.tasks }}</strong><span>Тапсырма</span></article>
+    </div>
+
+    <section class="toolbar">
+        <form method="GET" class="search-form">
+            <input type="search" name="q" value="{{ q }}" placeholder="Курс, тіл немесе сипаттама бойынша іздеу">
+            <select name="level">
+                <option value="">Барлық деңгей</option>
+                {% for level in levels %}
+                    <option value="{{ level }}" {% if selected_level == level %}selected{% endif %}>{{ level }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Сүзу</button>
+        </form>
+    </section>
+
+    <div class="dashboard-grid">
+        <section class="panel wide">
+            <div class="panel-heading"><h2>Курстар</h2><span>{{ courses|length }}</span></div>
+
+            {% if session.role in ["Admin", "Manager"] %}
+            <form method="POST" action="{{ url_for('create_course') }}" class="mini-form course-form">
+                <input name="title" placeholder="Курс атауы" required>
+                <input name="language" placeholder="Тіл" required>
+                <select name="level">{% for level in levels %}<option value="{{ level }}">{{ level }}</option>{% endfor %}</select>
+                <select name="status">{% for status in statuses %}<option value="{{ status }}">{{ status }}</option>{% endfor %}</select>
+                <select name="assigned_employee_id">
+                    <option value="">Қызметкер бекітілмеген</option>
+                    {% for employee in employees %}<option value="{{ employee.id }}">{{ employee.full_name }}</option>{% endfor %}
+                </select>
+                <textarea name="description" placeholder="Сипаттама" required></textarea>
+                <button type="submit">Курс қосу</button>
+            </form>
+            {% endif %}
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Курс</th><th>Тіл / деңгей</th><th>Қызметкер</th><th>Мәртебе</th><th>Әрекет</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for course in courses %}
+                        <tr>
+                            <td><strong>{{ course.title }}</strong><small>{{ course.description }}</small></td>
+                            <td>{{ course.language }}<br><small>{{ course.level }}</small></td>
+                            <td>{{ course.employee_name or "Бекітілмеген" }}</td>
+                            <td><span class="status {{ course.status|lower }}">{{ course.status }}</span></td>
+                            <td class="actions">
+                                {% if session.role == "Client" %}
+                                <form method="POST" action="{{ url_for('enroll', course_id=course.id) }}">
+                                    <input name="note" placeholder="Ескерту">
+                                    <button type="submit">Өтінім</button>
+                                </form>
+                                {% endif %}
+                                {% if session.role in ["Admin", "Moderator"] %}
+                                <form method="POST" action="{{ url_for('update_course_status', course_id=course.id) }}">
+                                    <select name="status">
+                                        {% for status in statuses %}<option value="{{ status }}" {% if course.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}
+                                    </select>
+                                    <button type="submit">Сақтау</button>
+                                </form>
+                                {% endif %}
+                                {% if session.role == "Admin" %}
+                                <form method="POST" action="{{ url_for('delete_course', course_id=course.id) }}">
+                                    <button class="danger-button" type="submit">Өшіру</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5">Курс табылмады.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% if session.role == "Admin" %}
+        <section class="panel">
+            <div class="panel-heading"><h2>Пайдаланушылар</h2><span>Admin</span></div>
+            <div class="stack-list">
+                {% for user in users %}
+                <form method="POST" action="{{ url_for('update_user_role', user_id=user.id) }}" class="list-row">
+                    <div><strong>{{ user.full_name }}</strong><small>{{ user.username }} · {{ user.email }}</small></div>
+                    <select name="role">{% for role in roles %}<option value="{{ role }}" {% if user.role == role %}selected{% endif %}>{{ role }}</option>{% endfor %}</select>
+                    <button type="submit">OK</button>
+                </form>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if session.role in ["Admin", "Manager", "Client"] %}
+        <section class="panel">
+            <div class="panel-heading"><h2>Өтінімдер</h2><span>Manager</span></div>
+            <div class="stack-list">
+                {% for item in enrollments %}
+                <div class="list-row">
+                    <div><strong>{{ item.course_title }}</strong><small>{{ item.full_name }} · {{ item.status }} · {{ item.note }}</small></div>
+                    {% if session.role in ["Admin", "Manager"] %}
+                    <form method="POST" action="{{ url_for('update_enrollment', enrollment_id=item.id) }}">
+                        <select name="status">{% for status in ["New", "Accepted", "Rejected", "Completed"] %}<option value="{{ status }}" {% if item.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select>
+                        <button type="submit">OK</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% else %}<p class="muted">Өтінім жоқ.</p>{% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if session.role in ["Admin", "Manager", "Employee"] %}
+        <section class="panel">
+            <div class="panel-heading"><h2>Тапсырмалар</h2><span>Employee</span></div>
+            {% if session.role in ["Admin", "Manager"] %}
+            <form method="POST" action="{{ url_for('create_task') }}" class="mini-form">
+                <input name="title" placeholder="Тапсырма" required>
+                <select name="employee_id">{% for employee in employees %}<option value="{{ employee.id }}">{{ employee.full_name }}</option>{% endfor %}</select>
+                <select name="course_id">{% for course in courses %}<option value="{{ course.id }}">{{ course.title }}</option>{% endfor %}</select>
+                <input type="date" name="due_date" value="2026-07-05" required>
+                <button type="submit">Бекіту</button>
+            </form>
+            {% endif %}
+            <div class="stack-list">
+                {% for task in tasks %}
+                <form method="POST" action="{{ url_for('update_task', task_id=task.id) }}" class="list-row">
+                    <div><strong>{{ task.title }}</strong><small>{{ task.course_title }} · {{ task.employee_name }} · {{ task.due_date }}</small></div>
+                    <select name="status">{% for status in ["Open", "In Progress", "Done"] %}<option value="{{ status }}" {% if task.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select>
+                    <button type="submit">OK</button>
+                </form>
+                {% else %}<p class="muted">Тапсырма жоқ.</p>{% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if session.role in ["Admin", "Employee", "Moderator"] %}
+        <section class="panel">
+            <div class="panel-heading"><h2>Материалдар</h2><span>Moderator</span></div>
+            {% if session.role in ["Admin", "Employee"] %}
+            <form method="POST" action="{{ url_for('create_material') }}" class="mini-form">
+                <input name="title" placeholder="Материал атауы" required>
+                <select name="course_id">{% for course in courses %}<option value="{{ course.id }}">{{ course.title }}</option>{% endfor %}</select>
+                <textarea name="body" placeholder="Материал мәтіні" required></textarea>
+                <button type="submit">Жіберу</button>
+            </form>
+            {% endif %}
+            <div class="stack-list">
+                {% for material in materials %}
+                <div class="list-row">
+                    <div><strong>{{ material.title }}</strong><small>{{ material.course_title }} · {{ material.status }}</small></div>
+                    {% if session.role in ["Admin", "Moderator"] %}
+                    <form method="POST" action="{{ url_for('update_material', material_id=material.id) }}">
+                        <select name="status">{% for status in ["Review", "Published", "Rejected"] %}<option value="{{ status }}" {% if material.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select>
+                        <button type="submit">OK</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% else %}<p class="muted">Материал жоқ.</p>{% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if session.role == "Admin" %}
+        <section class="panel">
+            <div class="panel-heading"><h2>Жүйелік логтар</h2><span>SQLite</span></div>
+            <div class="stack-list">
+                {% for log in logs %}
+                <div class="log-row"><strong>{{ log.action }}</strong><small>{{ log.detail }} · {{ log.username or "system" }} · {{ log.created_at }}</small></div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

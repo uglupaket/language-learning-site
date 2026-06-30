@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Lingua KZ{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+    <header class="navbar">
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-mark">L</span>
+            <span>Lingua KZ</span>
+        </a>
+        <nav class="nav-links">
+            <a href="{{ url_for('home') }}">Басты бет</a>
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('dashboard') }}">Панель</a>
+                <a href="{{ url_for('profile') }}">Профиль</a>
+                <a href="{{ url_for('logout') }}">Шығу</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Кіру</a>
+                <a class="nav-cta" href="{{ url_for('register') }}">Тіркелу</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-wrap">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <span>Lingua KZ</span>
+        <span>Flask + SQLite + API оқу жобасы</span>
+    </footer>
+</body>
+</html>
